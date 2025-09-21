@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mentor Platform - Career Guidance Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .nav-item { transition: all 0.2s ease; }
+        .nav-item:hover { background-color: rgba(255,255,255,0.1); }
+        .progress-bar { transition: width 0.5s ease-in-out; }
+        .notification { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        .pulse-dot { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation Bar -->
+    <nav class="gradient-bg text-white shadow-lg sticky top-0 z-50" id="main-nav">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                        <span class="text-2xl">🎯</span>
+                    </div>
+                    <h1 class="text-xl font-bold">AI Mentor Platform</h1>
+                </div>
+                
+                <div class="hidden md:flex space-x-1">
+                    <button onclick="showModule('dashboard')" class="nav-item px-4 py-2 rounded-lg text-sm font-medium" id="nav-dashboard">Dashboard</button>
+                    <button onclick="showModule('onboarding')" class="nav-item px-4 py-2 rounded-lg text-sm font-medium" id="nav-onboarding">Profile</button>
+                    <button onclick="showModule('career-mapping')" class="nav-item px-4 py-2 rounded-lg text-sm font-medium" id="nav-career-mapping">Career Mapping</button>
+                    <button onclick="showModule('market-trends')" class="nav-item px-4 py-2 rounded-lg text-sm font-medium" id="nav-market-trends">Market Trends</button>
+                    <button onclick="showModule('mock-interviews')" class="nav-item px-4 py-2 rounded-lg text-sm font-medium" id="nav-mock-interviews">Mock Interviews</button>
+                    <button onclick="showModule('opportunities')" class="nav-item px-4 py-2 rounded-lg text-sm font-medium" id="nav-opportunities">Opportunities</button>
+                    <button onclick="showModule('learning-hub')" class="nav-item px-4 py-2 rounded-lg text-sm font-medium" id="nav-learning-hub">Learning Hub</button>
+                    <button onclick="showModule('mentorship')" class="nav-item px-4 py-2 rounded-lg text-sm font-medium" id="nav-mentorship">Mentorship</button>
+                    <button onclick="showModule('analytics')" class="nav-item px-4 py-2 rounded-lg text-sm font-medium" id="nav-analytics">Analytics</button>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <span class="pulse-dot absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                        <button class="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg">🔔</button>
+                    </div>
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-sm font-bold text-purple-600" id="user-avatar">JS</span>
+                    </div>
+                    <button onclick="logout()" class="nav-item px-4 py-2 rounded-lg text-sm font-medium hover:bg-white hover:bg-opacity-20">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- Authentication Pages -->
+    <div id="auth-container" class="min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 flex items-center justify-center px-4">
+        <!-- Login Page -->
+        <div id="login-page" class="auth-page max-w-md w-full">
+            <div class="bg-white rounded-2xl shadow-2xl p-8">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <span class="text-3xl">🎯</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Welcome Back!</h2>
+                    <p class="text-gray-600">Sign in to continue your career journey</p>
+                </div>
+
+                <form id="login-form" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                        <input type="email" id="login-email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors" placeholder="Enter your email">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <div class="relative">
+                            <input type="password" id="login-password" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors" placeholder="Enter your password">
+                            <button type="button" onclick="togglePassword('login-password')" class="absolute right-3 top-3 text-gray-400 hover:text-gray-600">
+                                <span id="login-password-icon">👁</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="rounded border-gray-300 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2 text-sm text-gray-600">Remember me</span>
+                        </label>
+                        <a href="#" class="text-sm text-purple-600 hover:text-purple-700">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-all duration-200 transform hover:scale-105">
+                        Sign In
+                    </button>
+                </form>
+
+                <div class="mt-6">
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-300"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-2 bg-white text-gray-500">Or continue with</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 grid grid-cols-2 gap-3">
+                        <button onclick="socialLogin('google')" class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors">
+                            <span class="mr-2">🔍</span>
+                            Google
+                        </button>
+                        <button onclick="socialLogin('github')" class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors">
+                            <span class="mr-2">🐙</span>
+                            GitHub
+                        </button>
+                    </div>
+                </div>
+
+                <p class="mt-8 text-center text-sm text-gray-600">
+                    Don't have an account? 
+                    <button onclick="showSignup()" class="text-purple-600 hover:text-purple-700 font-semibold">Sign up here</button>
+                </p>
+            </div>
+        </div>
+
+        <!-- Signup Page -->
+        <div id="signup-page" class="auth-page max-w-md w-full hidden">
+            <div class="bg-white rounded-2xl shadow-2xl p-8">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <span class="text-3xl">🎯</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Join AI Mentor</h2>
+                    <p class="text-gray-600">Start your personalized career journey today</p>
+                </div>
+
+                <form id="signup-form" class="space-y-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                            <input type="text" id="signup-firstname" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors" placeholder="John">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                            <input type="text" id="signup-lastname" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors" placeholder="Smith">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                        <input type="email" id="signup-email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors" placeholder="john@university.edu">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Academic Level</label>
+                        <select id="signup-level" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors">
+                            <option value="">Select your level</option>
+                            <option value="high-school">High School</option>
+                            <option value="undergraduate">Undergraduate</option>
+                            <option value="graduate">Graduate</option>
+                            <option value="phd">PhD</option>
+                            <option value="professional">Working Professional</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Field of Study/Interest</label>
+                        <input type="text" id="signup-field" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors" placeholder="Computer Science">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <div class="relative">
+                            <input type="password" id="signup-password" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors" placeholder="Create a strong password">
+                            <button type="button" onclick="togglePassword('signup-password')" class="absolute right-3 top-3 text-gray-400 hover:text-gray-600">
+                                <span id="signup-password-icon">👁</span>
+                            </button>
+                        </div>
+                        <div class="mt-2">
+                            <div class="flex space-x-1">
+                                <div class="h-1 w-1/4 bg-gray-200 rounded" id="strength-1"></div>
+                                <div class="h-1 w-1/4 bg-gray-200 rounded" id="strength-2"></div>
+                                <div class="h-1 w-1/4 bg-gray-200 rounded" id="strength-3"></div>
+                                <div class="h-1 w-1/4 bg-gray-200 rounded" id="strength-4"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1" id="password-strength">Password strength</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+                        <input type="password" id="signup-confirm" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors" placeholder="Confirm your password">
+                    </div>
+
+                    <div class="flex items-start">
+                        <input type="checkbox" id="terms-checkbox" required class="mt-1 rounded border-gray-300 text-purple-600 focus:ring-purple-500">
+                        <label for="terms-checkbox" class="ml-2 text-sm text-gray-600">
+                            I agree to the <a href="#" class="text-purple-600 hover:text-purple-700">Terms of Service</a> and <a href="#" class="text-purple-600 hover:text-purple-700">Privacy Policy</a>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-all duration-200 transform hover:scale-105">
+                        Create Account
+                    </button>
+                </form>
+
+                <div class="mt-6">
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-300"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-2 bg-white text-gray-500">Or sign up with</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 grid grid-cols-2 gap-3">
+                        <button onclick="socialLogin('google')" class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors">
+                            <span class="mr-2">🔍</span>
+                            Google
+                        </button>
+                        <button onclick="socialLogin('github')" class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors">
+                            <span class="mr-2">🐙</span>
+                            GitHub
+                        </button>
+                    </div>
+                </div>
+
+                <p class="mt-8 text-center text-sm text-gray-600">
+                    Already have an account? 
+                    <button onclick="showLogin()" class="text-purple-600 hover:text-purple-700 font-semibold">Sign in here</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Updates Notification -->
+    <div id="live-updates" class="fixed top-20 right-4 z-40 space-y-2"></div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        
+        <!-- Dashboard Module -->
+        <div id="dashboard-module" class="module">
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Welcome back, <span id="dashboard-name">John Smith</span>! 👋</h2>
+                <p class="text-gray-600">Here's your career development progress</p>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600">Career Readiness</p>
+                            <p class="text-2xl font-bold text-green-600" id="readiness-score">78%</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <span class="text-2xl">📊</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600">Skills Completed</p>
+                            <p class="text-2xl font-bold text-blue-600" id="skills-completed">12/18</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <span class="text-2xl">🎯</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600">Applications</p>
+                            <p class="text-2xl font-bold text-purple-600" id="applications-count">5</p>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <span class="text-2xl">📝</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600">Interview Score</p>
+                            <p class="text-2xl font-bold text-orange-600" id="interview-score">85%</p>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <span class="text-2xl">🎤</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Recommendations -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Recent Activity</h3>
+                    <div class="space-y-4" id="recent-activity">
+                        <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                            <span class="text-green-500">✅</span>
+                            <div>
+                                <p class="font-medium">Completed Python Basics Course</p>
+                                <p class="text-sm text-gray-600">2 hours ago</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                            <span class="text-blue-500">📊</span>
+                            <div>
+                                <p class="font-medium">Mock Interview - Software Engineer</p>
+                                <p class="text-sm text-gray-600">Yesterday</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">AI Recommendations</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border-l-4 border-blue-500">
+                            <p class="font-medium text-blue-800">Focus on Data Structures</p>
+                            <p class="text-sm text-blue-600">Based on your career goal in Software Engineering</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border-l-4 border-green-500">
+                            <p class="font-medium text-green-800">Apply to Google Internship</p>
+                            <p class="text-sm text-green-600">Your profile matches 89% of requirements</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Onboarding & Profile Module -->
+        <div id="onboarding-module" class="module hidden">
+            <div class="bg-white rounded-xl shadow-sm p-8">
+                <h2 class="text-2xl font-bold mb-6">Your Profile</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Personal Information</h3>
+                        <form id="profile-form" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                <input type="text" id="full-name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" value="John Smith">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" id="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" value="john.smith@university.edu">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Academic Level</label>
+                                <select id="academic-level" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                    <option value="undergraduate" selected>Undergraduate</option>
+                                    <option value="graduate">Graduate</option>
+                                    <option value="phd">PhD</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Major/Field of Study</label>
+                                <input type="text" id="major" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" value="Computer Science">
+                            </div>
+                            <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition-colors">Update Profile</button>
+                        </form>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Personality & Interests</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-gray-50 rounded-lg">
+                                <h4 class="font-medium mb-2">Personality Type</h4>
+                                <p class="text-purple-600 font-semibold" id="personality-type">INTJ - The Architect</p>
+                                <p class="text-sm text-gray-600">Analytical, strategic, and independent</p>
+                            </div>
+                            
+                            <div class="p-4 bg-gray-50 rounded-lg">
+                                <h4 class="font-medium mb-2">Top Interests</h4>
+                                <div class="flex flex-wrap gap-2" id="interests-display">
+                                    <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">Technology</span>
+                                    <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">Problem Solving</span>
+                                    <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">Innovation</span>
+                                    <span class="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm">Data Analysis</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-gray-50 rounded-lg">
+                                <h4 class="font-medium mb-2">Career Goals</h4>
+                                <p class="text-gray-700" id="career-goals">Become a Senior Software Engineer at a tech company, specializing in AI and machine learning applications.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Career Mapping & Guidance Module -->
+        <div id="career-mapping-module" class="module hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">Career Mapping & Guidance</h2>
+                <p class="text-gray-600">Discover career paths tailored to your profile</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2">
+                    <div class="bg-white p-6 rounded-xl shadow-sm mb-6">
+                        <h3 class="text-lg font-semibold mb-4">Recommended Career Paths</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border-l-4 border-green-500 bg-green-50 rounded-r-lg">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold text-green-800">Software Engineer</h4>
+                                        <p class="text-sm text-green-600 mb-2">95% Match</p>
+                                        <p class="text-sm text-gray-700">Design and develop software applications using various programming languages.</p>
+                                    </div>
+                                    <span class="text-2xl">💻</span>
+                                </div>
+                                <div class="mt-3 flex space-x-2">
+                                    <span class="px-2 py-1 bg-green-200 text-green-800 rounded text-xs">Python</span>
+                                    <span class="px-2 py-1 bg-green-200 text-green-800 rounded text-xs">JavaScript</span>
+                                    <span class="px-2 py-1 bg-green-200 text-green-800 rounded text-xs">Problem Solving</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border-l-4 border-blue-500 bg-blue-50 rounded-r-lg">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold text-blue-800">Data Scientist</h4>
+                                        <p class="text-sm text-blue-600 mb-2">88% Match</p>
+                                        <p class="text-sm text-gray-700">Analyze complex data to help organizations make informed decisions.</p>
+                                    </div>
+                                    <span class="text-2xl">📊</span>
+                                </div>
+                                <div class="mt-3 flex space-x-2">
+                                    <span class="px-2 py-1 bg-blue-200 text-blue-800 rounded text-xs">Statistics</span>
+                                    <span class="px-2 py-1 bg-blue-200 text-blue-800 rounded text-xs">Machine Learning</span>
+                                    <span class="px-2 py-1 bg-blue-200 text-blue-800 rounded text-xs">SQL</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border-l-4 border-purple-500 bg-purple-50 rounded-r-lg">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold text-purple-800">Product Manager</h4>
+                                        <p class="text-sm text-purple-600 mb-2">82% Match</p>
+                                        <p class="text-sm text-gray-700">Guide product development from conception to launch.</p>
+                                    </div>
+                                    <span class="text-2xl">🚀</span>
+                                </div>
+                                <div class="mt-3 flex space-x-2">
+                                    <span class="px-2 py-1 bg-purple-200 text-purple-800 rounded text-xs">Strategy</span>
+                                    <span class="px-2 py-1 bg-purple-200 text-purple-800 rounded text-xs">Leadership</span>
+                                    <span class="px-2 py-1 bg-purple-200 text-purple-800 rounded text-xs">Analytics</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="text-lg font-semibold mb-4">Career Roadmap Visualization</h3>
+                        <div class="relative">
+                            <div class="flex items-center justify-between mb-8">
+                                <div class="text-center">
+                                    <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold mb-2">1</div>
+                                    <p class="text-sm font-medium">Current</p>
+                                    <p class="text-xs text-gray-600">CS Student</p>
+                                </div>
+                                <div class="flex-1 h-1 bg-gray-200 mx-4 relative">
+                                    <div class="h-full bg-green-500 progress-bar" style="width: 25%"></div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold mb-2">2</div>
+                                    <p class="text-sm font-medium">6 Months</p>
+                                    <p class="text-xs text-gray-600">Intern</p>
+                                </div>
+                                <div class="flex-1 h-1 bg-gray-200 mx-4">
+                                    <div class="h-full bg-gray-300 progress-bar" style="width: 0%"></div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-12 h-12 bg-gray-300 rounded-full flex items-center justify-center text-white font-bold mb-2">3</div>
+                                    <p class="text-sm font-medium">2 Years</p>
+                                    <p class="text-xs text-gray-600">Junior Dev</p>
+                                </div>
+                                <div class="flex-1 h-1 bg-gray-200 mx-4">
+                                    <div class="h-full bg-gray-300 progress-bar" style="width: 0%"></div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-12 h-12 bg-gray-300 rounded-full flex items-center justify-center text-white font-bold mb-2">4</div>
+                                    <p class="text-sm font-medium">5 Years</p>
+                                    <p class="text-xs text-gray-600">Senior Dev</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="text-lg font-semibold mb-4">Course-to-Career Mapping</h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <h4 class="font-medium text-sm">Data Structures & Algorithms</h4>
+                                <p class="text-xs text-gray-600">→ Software Engineer, Data Scientist</p>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 80%"></div>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <h4 class="font-medium text-sm">Machine Learning</h4>
+                                <p class="text-xs text-gray-600">→ Data Scientist, AI Engineer</p>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 60%"></div>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <h4 class="font-medium text-sm">Database Systems</h4>
+                                <p class="text-xs text-gray-600">→ Backend Developer, Data Engineer</p>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                    <div class="bg-purple-500 h-2 rounded-full" style="width: 90%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Market Trends Module -->
+        <div id="market-trends-module" class="module hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">Skill & Market Trends Tracker</h2>
+                <p class="text-gray-600">Stay ahead with real-time job market insights</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Trending Skills in Tech</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-green-500 font-bold">↗</span>
+                                <span class="font-medium">Python</span>
+                            </div>
+                            <span class="text-green-600 font-semibold">+15%</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-blue-500 font-bold">↗</span>
+                                <span class="font-medium">Machine Learning</span>
+                            </div>
+                            <span class="text-blue-600 font-semibold">+22%</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-purple-500 font-bold">↗</span>
+                                <span class="font-medium">Cloud Computing</span>
+                            </div>
+                            <span class="text-purple-600 font-semibold">+18%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Your Skill Gap Analysis</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-medium">Python</span>
+                                <span class="text-sm text-green-600">Advanced</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-medium">Machine Learning</span>
+                                <span class="text-sm text-yellow-600">Intermediate</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-yellow-500 h-2 rounded-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-medium">Cloud Computing</span>
+                                <span class="text-sm text-red-600">Beginner</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-red-500 h-2 rounded-full" style="width: 25%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm">
+                <h3 class="text-lg font-semibold mb-4">Market Demand Chart</h3>
+                <canvas id="market-chart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Mock Interviews Module -->
+        <div id="mock-interviews-module" class="module hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">AI-Powered Mock Interviews</h2>
+                <p class="text-gray-600">Practice with AI and get instant feedback</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2">
+                    <div class="bg-white p-6 rounded-xl shadow-sm mb-6">
+                        <h3 class="text-lg font-semibold mb-4">Start New Interview</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 cursor-pointer transition-colors" onclick="startInterview('technical')">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">💻</span>
+                                    <div>
+                                        <h4 class="font-semibold">Technical Interview</h4>
+                                        <p class="text-sm text-gray-600">Coding & problem solving</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 cursor-pointer transition-colors" onclick="startInterview('behavioral')">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">🗣</span>
+                                    <div>
+                                        <h4 class="font-semibold">Behavioral Interview</h4>
+                                        <p class="text-sm text-gray-600">Soft skills & experience</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="interview-session" class="hidden">
+                            <div class="bg-gray-50 p-6 rounded-lg mb-4">
+                                <h4 class="font-semibold mb-3">Current Question:</h4>
+                                <p class="text-gray-700 mb-4" id="current-question">Tell me about a challenging project you worked on and how you overcame obstacles.</p>
+                                <div class="flex space-x-3">
+                                    <button onclick="recordAnswer()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">🎤 Record Answer</button>
+                                    <button onclick="nextQuestion()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">Skip Question</button>
+                                    <button onclick="endInterview()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-colors">End Interview</button>
+                                </div>
+                            </div>
+
+                            <div id="ai-feedback" class="bg-blue-50 p-4 rounded-lg hidden">
+                                <h4 class="font-semibold text-blue-800 mb-2">AI Feedback:</h4>
+                                <p class="text-blue-700 text-sm">Great structure! Consider adding more specific examples and quantifiable results to strengthen your answer.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm mb-6">
+                        <h3 class="text-lg font-semibold mb-4">Interview History</h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="font-medium text-sm">Technical - Software Engineer</span>
+                                    <span class="text-green-600 font-bold text-sm">85%</span>
+                                </div>
+                                <p class="text-xs text-gray-600">2 days ago</p>
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="font-medium text-sm">Behavioral - Product Manager</span>
+                                    <span class="text-yellow-600 font-bold text-sm">78%</span>
+                                </div>
+                                <p class="text-xs text-gray-600">1 week ago</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="text-lg font-semibold mb-4">Performance Metrics</h3>
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-sm">Communication</span>
+                                    <span class="text-sm font-semibold">8.5/10</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-sm">Technical Skills</span>
+                                    <span class="text-sm font-semibold">7.8/10</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 78%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-sm">Problem Solving</span>
+                                    <span class="text-sm font-semibold">8.2/10</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-purple-500 h-2 rounded-full" style="width: 82%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Opportunities Module -->
+        <div id="opportunities-module" class="module hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">Internship & Opportunity Finder</h2>
+                <p class="text-gray-600">Discover opportunities tailored to your profile</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+                <div class="bg-white p-4 rounded-xl shadow-sm text-center">
+                    <div class="text-2xl mb-2">💼</div>
+                    <div class="text-2xl font-bold text-blue-600">24</div>
+                    <div class="text-sm text-gray-600">Internships</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm text-center">
+                    <div class="text-2xl mb-2">🎯</div>
+                    <div class="text-2xl font-bold text-green-600">12</div>
+                    <div class="text-sm text-gray-600">Job Matches</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm text-center">
+                    <div class="text-2xl mb-2">📜</div>
+                    <div class="text-2xl font-bold text-purple-600">8</div>
+                    <div class="text-sm text-gray-600">Certifications</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm text-center">
+                    <div class="text-2xl mb-2">🎓</div>
+                    <div class="text-2xl font-bold text-orange-600">15</div>
+                    <div class="text-sm text-gray-600">Workshops</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Recommended Opportunities</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <h4 class="font-semibold text-blue-600">Software Engineering Intern</h4>
+                                    <p class="text-sm text-gray-600">Google • Mountain View, CA</p>
+                                </div>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">89% Match</span>
+                            </div>
+                            <p class="text-sm text-gray-700 mb-3">Work on cutting-edge projects with experienced engineers. Focus on backend systems and machine learning.</p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex space-x-2">
+                                    <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">Python</span>
+                                    <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">ML</span>
+                                </div>
+                                <button onclick="applyToOpportunity('google-intern')" class="bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600 transition-colors">Apply</button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <h4 class="font-semibold text-purple-600">Data Science Bootcamp</h4>
+                                    <p class="text-sm text-gray-600">DataCamp • Online</p>
+                                </div>
+                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">85% Match</span>
+                            </div>
+                            <p class="text-sm text-gray-700 mb-3">12-week intensive program covering Python, SQL, machine learning, and data visualization.</p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex space-x-2">
+                                    <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">Python</span>
+                                    <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">SQL</span>
+                                </div>
+                                <button onclick="applyToOpportunity('datacamp-bootcamp')" class="bg-purple-500 text-white px-3 py-1 rounded text-sm hover:bg-purple-600 transition-colors">Enroll</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Application Tracker</h3>
+                    <div class="space-y-3">
+                        <div class="p-3 bg-yellow-50 border-l-4 border-yellow-500 rounded-r-lg">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h4 class="font-medium text-sm">Microsoft Internship</h4>
+                                    <p class="text-xs text-gray-600">Applied 3 days ago</p>
+                                </div>
+                                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs">Under Review</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h4 class="font-medium text-sm">Amazon SDE Intern</h4>
+                                    <p class="text-xs text-gray-600">Applied 1 week ago</p>
+                                </div>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">Interview Scheduled</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h4 class="font-medium text-sm">Meta ML Bootcamp</h4>
+                                    <p class="text-xs text-gray-600">Applied 2 weeks ago</p>
+                                </div>
+                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">Accepted</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Learning Hub Module -->
+        <div id="learning-hub-module" class="module hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">Learning & Certification Hub</h2>
+                <p class="text-gray-600">Enhance your skills with personalized learning paths</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2">
+                    <div class="bg-white p-6 rounded-xl shadow-sm mb-6">
+                        <h3 class="text-lg font-semibold mb-4">Recommended Courses</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <span class="text-2xl">🐍</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">Advanced Python</h4>
+                                        <p class="text-sm text-gray-600">Coursera • 6 weeks</p>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="text-sm">Progress</span>
+                                        <span class="text-sm font-semibold">65%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-blue-500 h-2 rounded-full progress-bar" style="width: 65%"></div>
+                                    </div>
+                                </div>
+                                <button onclick="continueCourse('python-advanced')" class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition-colors">Continue Learning</button>
+                            </div>
+
+                            <div class="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <span class="text-2xl">🤖</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">Machine Learning Basics</h4>
+                                        <p class="text-sm text-gray-600">edX • 8 weeks</p>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="text-sm">Progress</span>
+                                        <span class="text-sm font-semibold">0%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-green-500 h-2 rounded-full progress-bar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <button onclick="startCourse('ml-basics')" class="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 transition-colors">Start Course</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="text-lg font-semibold mb-4">Certification Progress</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-semibold">AWS Cloud Practitioner</h4>
+                                    <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">In Progress</span>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="text-sm">Study Progress</span>
+                                        <span class="text-sm font-semibold">40%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-blue-500 h-2 rounded-full progress-bar" style="width: 40%"></div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-600">Estimated completion: 3 weeks</p>
+                            </div>
+
+                            <div class="p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-200">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-semibold">Google Data Analytics</h4>
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">Completed</span>
+                                </div>
+                                <p class="text-sm text-gray-600">Completed on March 15, 2024</p>
+                                <button onclick="viewCertificate('google-analytics')" class="mt-2 bg-green-500 text-white px-3 py-1 rounded text-sm hover:bg-green-600 transition-colors">View Certificate</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm mb-6">
+                        <h3 class="text-lg font-semibold mb-4">Learning Stats</h3>
+                        <div class="space-y-4">
+                            <div class="text-center p-4 bg-blue-50 rounded-lg">
+                                <div class="text-2xl font-bold text-blue-600">47</div>
+                                <div class="text-sm text-gray-600">Hours This Month</div>
+                            </div>
+                            <div class="text-center p-4 bg-green-50 rounded-lg">
+                                <div class="text-2xl font-bold text-green-600">3</div>
+                                <div class="text-sm text-gray-600">Courses Completed</div>
+                            </div>
+                            <div class="text-center p-4 bg-purple-50 rounded-lg">
+                                <div class="text-2xl font-bold text-purple-600">2</div>
+                                <div class="text-sm text-gray-600">Certifications Earned</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="text-lg font-semibold mb-4">Skill Recommendations</h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
+                                <h4 class="font-medium text-sm">Docker & Containerization</h4>
+                                <p class="text-xs text-gray-600">High demand in your target roles</p>
+                            </div>
+                            <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+                                <h4 class="font-medium text-sm">System Design</h4>
+                                <p class="text-xs text-gray-600">Essential for senior positions</p>
+                            </div>
+                            <div class="p-3 bg-green-50 rounded-lg border-l-4 border-green-500">
+                                <h4 class="font-medium text-sm">React.js</h4>
+                                <p class="text-xs text-gray-600">Trending frontend framework</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mentorship Module -->
+        <div id="mentorship-module" class="module hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">Mentorship & Community</h2>
+                <p class="text-gray-600">Connect with mentors and peers in your field</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2">
+                    <div class="bg-white p-6 rounded-xl shadow-sm mb-6">
+                        <h3 class="text-lg font-semibold mb-4">Your Mentors</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-4 p-4 border border-gray-200 rounded-lg">
+                                <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">
+                                    SA
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-semibold">Sarah Anderson</h4>
+                                    <p class="text-sm text-gray-600">Senior Software Engineer at Google</p>
+                                    <p class="text-xs text-gray-500">5+ years experience • Python, ML, System Design</p>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="messageMentor('sarah')" class="bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600 transition-colors">Message</button>
+                                    <button onclick="scheduleMeeting('sarah')" class="bg-gray-500 text-white px-3 py-1 rounded text-sm hover:bg-gray-600 transition-colors">Schedule</button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center space-x-4 p-4 border border-gray-200 rounded-lg">
+                                <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold">
+                                    MJ
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-semibold">Michael Johnson</h4>
+                                    <p class="text-sm text-gray-600">Data Science Manager at Meta</p>
+                                    <p class="text-xs text-gray-500">8+ years experience • Data Science, Analytics, Leadership</p>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="messageMentor('michael')" class="bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600 transition-colors">Message</button>
+                                    <button onclick="scheduleMeeting('michael')" class="bg-gray-500 text-white px-3 py-1 rounded text-sm hover:bg-gray-600 transition-colors">Schedule</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="text-lg font-semibold mb-4">Community Forums</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow cursor-pointer" onclick="openForum('career-advice')">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-semibold text-blue-600">💼 Career Advice</h4>
+                                    <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">1.2k members</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">Get guidance on career transitions, job applications, and professional development.</p>
+                                <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                    <span>📝 23 new posts</span>
+                                    <span>💬 156 discussions</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow cursor-pointer" onclick="openForum('tech-discussions')">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-semibold text-green-600">💻 Tech Discussions</h4>
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">2.8k members</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">Share knowledge about programming, tools, and emerging technologies.</p>
+                                <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                    <span>📝 45 new posts</span>
+                                    <span>💬 289 discussions</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm mb-6">
+                        <h3 class="text-lg font-semibold mb-4">Upcoming Events</h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-purple-50 rounded-lg border-l-4 border-purple-500">
+                                <h4 class="font-medium text-sm">AI/ML Career Panel</h4>
+                                <p class="text-xs text-gray-600">March 25, 2024 • 7:00 PM</p>
+                                <button onclick="registerEvent('ai-panel')" class="mt-2 bg-purple-500 text-white px-3 py-1 rounded text-xs hover:bg-purple-600 transition-colors">Register</button>
+                            </div>
+                            <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+                                <h4 class="font-medium text-sm">Resume Review Workshop</h4>
+                                <p class="text-xs text-gray-600">March 28, 2024 • 6:00 PM</p>
+                                <button onclick="registerEvent('resume-workshop')" class="mt-2 bg-blue-500 text-white px-3 py-1 rounded text-xs hover:bg-blue-600 transition-colors">Register</button>
+                            </div>
+                            <div class="p-3 bg-green-50 rounded-lg border-l-4 border-green-500">
+                                <h4 class="font-medium text-sm">Coding Hackathon</h4>
+                                <p class="text-xs text-gray-600">April 5-7, 2024</p>
+                                <button onclick="registerEvent('hackathon')" class="mt-2 bg-green-500 text-white px-3 py-1 rounded text-xs hover:bg-green-600 transition-colors">Join Team</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="text-lg font-semibold mb-4">Find New Mentors</h3>
+                        <div class="space-y-3">
+                            <div class="p-3 border border-gray-200 rounded-lg">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <div class="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                                        LK
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-sm">Lisa Kim</h4>
+                                        <p class="text-xs text-gray-600">Product Manager at Apple</p>
+                                    </div>
+                                </div>
+                                <button onclick="requestMentor('lisa')" class="w-full bg-orange-500 text-white py-1 rounded text-sm hover:bg-orange-600 transition-colors">Request Mentorship</button>
+                            </div>
+                            <div class="p-3 border border-gray-200 rounded-lg">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                                        DW
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-sm">David Wilson</h4>
+                                        <p class="text-xs text-gray-600">DevOps Engineer at Netflix</p>
+                                    </div>
+                                </div>
+                                <button onclick="requestMentor('david')" class="w-full bg-red-500 text-white py-1 rounded text-sm hover:bg-red-600 transition-colors">Request Mentorship</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Module -->
+        <div id="analytics-module" class="module hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">Analytics & Progress Dashboard</h2>
+                <p class="text-gray-600">Track your career development journey</p>
+            </div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Career Readiness Score</h3>
+                    <div class="flex items-center justify-center mb-4">
+                        <div class="relative w-32 h-32">
+                            <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 36 36">
+                                <path class="text-gray-300" stroke="currentColor" stroke-width="3" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                                <path class="text-green-500" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="78, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-2xl font-bold text-green-600">78%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">Technical Skills</span>
+                            <span class="text-sm font-semibold">85%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">Soft Skills</span>
+                            <span class="text-sm font-semibold">75%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">Experience</span>
+                            <span class="text-sm font-semibold">70%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Learning Progress</h3>
+                    <canvas id="progress-chart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Application Tracking</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                            <span class="text-sm font-medium">Applications Sent</span>
+                            <span class="text-xl font-bold text-blue-600">12</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                            <span class="text-sm font-medium">Under Review</span>
+                            <span class="text-xl font-bold text-yellow-600">5</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                            <span class="text-sm font-medium">Interviews</span>
+                            <span class="text-xl font-bold text-green-600">3</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                            <span class="text-sm font-medium">Offers</span>
+                            <span class="text-xl font-bold text-purple-600">1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Interview Performance</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm">Average Score</span>
+                                <span class="text-sm font-semibold">8.2/10</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 82%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm">Technical Questions</span>
+                                <span class="text-sm font-semibold">7.8/10</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 78%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm">Behavioral Questions</span>
+                                <span class="text-sm font-semibold">8.5/10</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Goals & Milestones</h3>
+                    <div class="space-y-3">
+                        <div class="p-3 bg-green-50 rounded-lg border-l-4 border-green-500">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✅</span>
+                                <span class="text-sm font-medium">Complete Python Course</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-blue-500">🔄</span>
+                                <span class="text-sm font-medium">Land First Internship</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg border-l-4 border-gray-300">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-gray-400">⏳</span>
+                                <span class="text-sm font-medium">Get AWS Certification</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User data storage
+        let userData = {
+            name: 'John Smith',
+            email: 'john.smith@university.edu',
+            major: 'Computer Science',
+            personalityType: 'INTJ - The Architect',
+            interests: ['Technology', 'Problem Solving', 'Innovation', 'Data Analysis'],
+            careerGoals: 'Become a Senior Software Engineer at a tech company, specializing in AI and machine learning applications.',
+            readinessScore: 78,
+            skillsCompleted: '12/18',
+            applicationsCount: 5,
+            interviewScore: 85
+        };
+
+        // Authentication state
+        let isAuthenticated = false;
+
+        // Initialize the platform
+        function initializePlatform() {
+            if (!isAuthenticated) {
+                showAuthPages();
+                return;
+            }
+            hideAuthPages();
+            updateUserData();
+            showModule('dashboard');
+            setActiveNav('dashboard');
+            initializeCharts();
+            startLiveUpdates();
+        }
+
+        // Authentication functions
+        function showAuthPages() {
+            document.getElementById('auth-container').classList.remove('hidden');
+            document.getElementById('main-nav').classList.add('hidden');
+            document.querySelectorAll('.module').forEach(module => {
+                module.classList.add('hidden');
+            });
+        }
+
+        function hideAuthPages() {
+            document.getElementById('auth-container').classList.add('hidden');
+            document.getElementById('main-nav').classList.remove('hidden');
+        }
+
+        function showLogin() {
+            document.getElementById('login-page').classList.remove('hidden');
+            document.getElementById('signup-page').classList.add('hidden');
+        }
+
+        function showSignup() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('signup-page').classList.remove('hidden');
+        }
+
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(inputId + '-icon');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                icon.textContent = '👁';
+            }
+        }
+
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            const indicators = ['strength-1', 'strength-2', 'strength-3', 'strength-4'];
+            
+            // Reset all indicators
+            indicators.forEach(id => {
+                document.getElementById(id).className = 'h-1 w-1/4 bg-gray-200 rounded';
+            });
+            
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            const colors = ['bg-red-500', 'bg-yellow-500', 'bg-blue-500', 'bg-green-500'];
+            const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+            
+            for (let i = 0; i < strength; i++) {
+                document.getElementById(indicators[i]).className = h-1 w-1/4 ${colors[strength - 1]} rounded;
+            }
+            
+            document.getElementById('password-strength').textContent = strength > 0 ? labels[strength - 1] : 'Password strength';
+        }
+
+        function socialLogin(provider) {
+            // Simulate social login
+            showLiveUpdate(Signing in with ${provider}...);
+            setTimeout(() => {
+                isAuthenticated = true;
+                initializePlatform();
+                showLiveUpdate(Successfully signed in with ${provider}!);
+            }, 1500);
+        }
+
+        function logout() {
+            isAuthenticated = false;
+            showAuthPages();
+            showLiveUpdate('Successfully logged out');
+        }
+
+        // Login form handler
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                
+                // Simulate login validation
+                if (email && password) {
+                    showLiveUpdate('Signing in...');
+                    setTimeout(() => {
+                        isAuthenticated = true;
+                        userData.email = email;
+                        initializePlatform();
+                        showLiveUpdate('Welcome back! Successfully signed in.');
+                    }, 1500);
+                }
+            });
+
+            // Signup form handler
+            document.getElementById('signup-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const firstName = document.getElementById('signup-firstname').value;
+                const lastName = document.getElementById('signup-lastname').value;
+                const email = document.getElementById('signup-email').value;
+                const level = document.getElementById('signup-level').value;
+                const field = document.getElementById('signup-field').value;
+                const password = document.getElementById('signup-password').value;
+                const confirmPassword = document.getElementById('signup-confirm').value;
+                
+                // Validate passwords match
+                if (password !== confirmPassword) {
+                    alert('Passwords do not match!');
+                    return;
+                }
+                
+                // Simulate account creation
+                if (firstName && lastName && email && level && field && password) {
+                    showLiveUpdate('Creating your account...');
+                    setTimeout(() => {
+                        isAuthenticated = true;
+                        userData.name = ${firstName} ${lastName};
+                        userData.email = email;
+                        userData.major = field;
+                        initializePlatform();
+                        showLiveUpdate('Account created successfully! Welcome to AI Mentor Platform.');
+                    }, 2000);
+                }
+            });
+
+            // Password strength checker
+            document.getElementById('signup-password').addEventListener('input', function(e) {
+                checkPasswordStrength(e.target.value);
+            });
+        });
+
+        // Update user data throughout the interface
+        function updateUserData() {
+            document.getElementById('dashboard-name').textContent = userData.name;
+            document.getElementById('user-avatar').textContent = userData.name.split(' ').map(n => n[0]).join('');
+            document.getElementById('readiness-score').textContent = userData.readinessScore + '%';
+            document.getElementById('skills-completed').textContent = userData.skillsCompleted;
+            document.getElementById('applications-count').textContent = userData.applicationsCount;
+            document.getElementById('interview-score').textContent = userData.interviewScore + '%';
+            
+            // Update profile form
+            document.getElementById('full-name').value = userData.name;
+            document.getElementById('email').value = userData.email;
+            document.getElementById('major').value = userData.major;
+            document.getElementById('personality-type').textContent = userData.personalityType;
+            document.getElementById('career-goals').textContent = userData.careerGoals;
+            
+            // Update interests display
+            const interestsContainer = document.getElementById('interests-display');
+            interestsContainer.innerHTML = userData.interests.map(interest => 
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">${interest}</span>
+            ).join('');
+        }
+
+        // Module navigation
+        function showModule(moduleId) {
+            // Hide all modules
+            document.querySelectorAll('.module').forEach(module => {
+                module.classList.add('hidden');
+            });
+            
+            // Show selected module
+            document.getElementById(moduleId + '-module').classList.remove('hidden');
+            
+            // Update navigation
+            setActiveNav(moduleId);
+            
+            // Add live update notification
+            showLiveUpdate(Switched to ${moduleId.replace('-', ' ')} module);
+        }
+
+        function setActiveNav(activeId) {
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('bg-white', 'bg-opacity-20');
+            });
+            
+            // Add active class to selected nav item
+            document.getElementById('nav-' + activeId).classList.add('bg-white', 'bg-opacity-20');
+        }
+
+        // Live updates system
+        function startLiveUpdates() {
+            setInterval(() => {
+                // Simulate random updates
+                const updates = [
+                    'New internship opportunity matched your profile',
+                    'Career readiness score updated',
+                    'New message from mentor Sarah Anderson',
+                    'Course progress synchronized',
+                    'Interview feedback available',
+                    'New skill recommendation added'
+                ];
+                
+                if (Math.random() < 0.3) { // 30% chance every 10 seconds
+                    const randomUpdate = updates[Math.floor(Math.random() * updates.length)];
+                    showLiveUpdate(randomUpdate);
+                }
+            }, 10000);
+        }
+
+        function showLiveUpdate(message) {
+            const updatesContainer = document.getElementById('live-updates');
+            const notification = document.createElement('div');
+            notification.className = 'notification bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg text-sm max-w-sm';
+            notification.textContent = message;
+            
+            updatesContainer.appendChild(notification);
+            
+            // Remove notification after 5 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Profile form handling
+        document.getElementById('profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Update user data
+            userData.name = document.getElementById('full-name').value;
+            userData.email = document.getElementById('email').value;
+            userData.major = document.getElementById('major').value;
+            
+            updateUserData();
+            showLiveUpdate('Profile updated successfully!');
+        });
+
+        // Interview functions
+        function startInterview(type) {
+            document.getElementById('interview-session').classList.remove('hidden');
+            
+            const questions = {
+                technical: [
+                    "Explain the difference between a stack and a queue.",
+                    "How would you optimize a slow database query?",
+                    "Describe your approach to debugging a complex issue."
+                ],
+                behavioral: [
+                    "Tell me about a challenging project you worked on and how you overcame obstacles.",
+                    "Describe a time when you had to work with a difficult team member.",
+                    "How do you handle tight deadlines and pressure?"
+                ]
+            };
+            
+            const currentQuestions = questions[type];
+            document.getElementById('current-question').textContent = currentQuestions[Math.floor(Math.random() * currentQuestions.length)];
+            showLiveUpdate(Started ${type} interview session);
+        }
+
+        function recordAnswer() {
+            document.getElementById('ai-feedback').classList.remove('hidden');
+            showLiveUpdate('Answer recorded and analyzed by AI');
+        }
+
+        function nextQuestion() {
+            const questions = [
+                "What motivates you in your career?",
+                "How do you stay updated with technology trends?",
+                "Describe your ideal work environment."
+            ];
+            document.getElementById('current-question').textContent = questions[Math.floor(Math.random() * questions.length)];
+            document.getElementById('ai-feedback').classList.add('hidden');
+        }
+
+        function endInterview() {
+            document.getElementById('interview-session').classList.add('hidden');
+            showLiveUpdate('Interview session completed. Feedback saved to your profile.');
+        }
+
+        // Opportunity functions
+        function applyToOpportunity(opportunityId) {
+            userData.applicationsCount++;
+            updateUserData();
+            showLiveUpdate(Application submitted for ${opportunityId.replace('-', ' ')});
+        }
+
+        // Learning functions
+        function continueCourse(courseId) {
+            showLiveUpdate(Resumed ${courseId.replace('-', ' ')} course);
+        }
+
+        function startCourse(courseId) {
+            showLiveUpdate(Started ${courseId.replace('-', ' ')} course);
+        }
+
+        function viewCertificate(certId) {
+            showLiveUpdate(Viewing ${certId.replace('-', ' ')} certificate);
+        }
+
+        // Mentorship functions
+        function messageMentor(mentorId) {
+            showLiveUpdate(Message sent to mentor ${mentorId});
+        }
+
+        function scheduleMeeting(mentorId) {
+            showLiveUpdate(Meeting scheduled with mentor ${mentorId});
+        }
+
+        function requestMentor(mentorId) {
+            showLiveUpdate(Mentorship request sent to ${mentorId});
+        }
+
+        function openForum(forumId) {
+            showLiveUpdate(Opened ${forumId.replace('-', ' ')} forum);
+        }
+
+        function registerEvent(eventId) {
+            showLiveUpdate(Registered for ${eventId.replace('-', ' ')} event);
+        }
+
+        // Chart initialization
+        function initializeCharts() {
+            // Market trends chart
+            const marketCtx = document.getElementById('market-chart');
+            if (marketCtx) {
+                new Chart(marketCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Python Jobs',
+                            data: [120, 135, 150, 165, 180, 195],
+                            borderColor: 'rgb(59, 130, 246)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4
+                        }, {
+                            label: 'ML Jobs',
+                            data: [80, 95, 110, 125, 140, 155],
+                            borderColor: 'rgb(16, 185, 129)',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Progress chart
+            const progressCtx = document.getElementById('progress-chart');
+            if (progressCtx) {
+                new Chart(progressCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Completed', 'In Progress', 'Not Started'],
+                        datasets: [{
+                            data: [65, 25, 10],
+                            backgroundColor: [
+                                'rgb(16, 185, 129)',
+                                'rgb(59, 130, 246)',
+                                'rgb(156, 163, 175)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize platform when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePlatform();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'981a5f3c873a7e67',t:'MTc1ODI5ODQyNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
